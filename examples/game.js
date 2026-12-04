@@ -1,4 +1,4 @@
-/* 滁州夜市 · 串串摊 速玩版 —— 7 天 / 3 分钟一局，纯原生 JS，无外部依赖 */
+/* 夜市 · 串串摊 速玩版 —— 7 天 / 3 分钟一局，纯原生 JS，无外部依赖 */
 (function () {
   'use strict';
 
@@ -282,11 +282,11 @@
     { name: '暴雨', icon: '⛈️', mul: 0.62, line: '雨往下倒，只剩几个熟客蹚水来' }
   ];
   var EVENTS = [
-    { name: '游客高峰', icon: '🚌', mul: 1.35, up: true, line: '琅琊山下来一车游客，导游举着旗子在找摊位' },
+    { name: '游客高峰', icon: '🚌', mul: 1.35, up: true, line: '景区下来一车游客，导游举着旗子在找摊位' },
     { name: '演唱会散场', icon: '🎤', mul: 1.30, up: true, line: '隔壁广场演唱会散了场，人潮举着荧光棒涌过来' },
     { name: '工地赶工', icon: '👷', mul: 1.20, up: true, line: '工地十一点才下班，工友下班就往夜市钻' },
     { name: '发工资', icon: '💰', mul: 1.18, up: true, line: '电子厂今天发工资，工友群里在约宵夜' },
-    { name: '大闸蟹到货', icon: '🦀', mul: 1.15, up: true, line: '女山湖大闸蟹到货，来吃夜宵的人多一截' },
+    { name: '大闸蟹到货', icon: '🦀', mul: 1.15, up: true, line: '刚到一批大闸蟹，来吃夜宵的人多一截' },
     { name: '隔壁降价', icon: '🏷️', mul: 0.86, up: false, line: '隔壁老王把价牌改小了，抢走几个客' },
     { name: '小区查燃气', icon: '🏚️', mul: 0.72, up: false, line: '前面小区提前熄了灯，路上空得能听见脚步' },
     { name: '整条街停电', icon: '🕯️', mul: 0.60, up: false, line: '变压器烧了，半条街都黑了，炉子点不着' }
@@ -314,7 +314,7 @@
     picky:  '今晚净是熟客和学生，价一动他们就往隔壁去。'
   };
   var QUIPS = {
-    perfect: ['一签不多一签不少，锅底朝天！', '街坊开始认你这个摊了，微信上多了几个要订座的。'],
+    perfect: ['一签不多一签不少，锅底朝天！', '街坊开始认你这个摊了，要订座的多了几个。'],
     leftover: ['多备的那几签全进了泔水桶——押多比押少贵，这一晚够记一辈子。', '案板上剩了一堆，明晚往下挪一档。'],
     shortage: ['队排到摊前你断了货，少做的生意补不回来，老客也散了几个。', '客人还在队里锅就空了，明晚往上押一档。'],
     normal: ['差几签不打紧，明晚照这个差调一档就行。', '这晚不算神，也不算糊，接着来。']
@@ -873,7 +873,7 @@
     }).join(' / ');
     return '<div class="home-audio">' + audioBtns() + '</div>' +
       '<div class="home-head">' +
-      '<div class="sign">滁州夜市</div>' +
+      '<div class="sign">夜市</div>' +
       '<div class="subtitle">串 串 摊 · 速 玩 版</div>' +
       '<div class="pill">3 分钟一局 · 点开张就能玩</div>' +
       '</div>' +
@@ -965,7 +965,7 @@
       '<div class="topup-btns">' +
       '<button class="btn topup-btn" data-act="topupShare">转 发 加 次 数</button>' +
       '<button class="btn topup-btn alt" data-act="topupAd">看 激 励 加 次 数</button>' +
-      '</div><div class="topup-note">静态版接不了真实广告 SDK，激励位为演示；4399 上线后换成平台激励视频即可。</div></div>';
+      '</div><div class="topup-note">静态版接不了真实广告 SDK，激励位为演示；接入平台激励视频后此处播放真实广告。</div></div>';
     return '<div class="card plan-card">' +
       '<div class="plan-title">今晚先去打听 <span class="muted">今晚还能跑 ' + G.clueLeft + ' 趟</span></div>' +
       purse +
@@ -1252,7 +1252,7 @@
 
   // 转发 / 激励：放宽次数与钱袋。纯静态 H5 接不了真实激励视频，
   // 这里用「复制邀请链接」和「演示位 3 秒」两条真实可完成的路径；
-  // 4399 上线后把 playAdDemo 换成平台激励视频回调即可。
+  // 接入平台激励视频后，把 playAdDemo 换成平台激励视频回调即可。
   function grantTopup() {
     G.topups += 1;
     G.buyMax += TOPUP_TIMES;
@@ -1268,7 +1268,7 @@
       u.searchParams.delete('duel'); u.searchParams.delete('bgm');
       link = u.toString();
     } catch (e) { link = location.href.split('?')[0]; }
-    var txt = '【滁州夜市 · 串串摊 速玩版】我在夜市摆摊，缺个搭子！\n' +
+    var txt = '【夜市 · 串串摊 速玩版】我在夜市摆摊，缺个搭子！\n' +
       '7 天速玩：打听线索、写价牌、押签，看谁赚得多～\n点开就能玩：' + link;
     copyText(txt, '链接已复制 · 发给好友！机会 +' + TOPUP_TIMES + ' 次、消息金 +¥' + TOPUP_CASH);
     grantTopup();
@@ -1278,7 +1278,7 @@
     mask.className = 'ad-mask';
     mask.innerHTML = '<div class="ad-box"><div class="ad-tag">激 励 视 频 · 演 示 位</div>' +
       '<div class="ad-emoji">灯</div><div class="ad-title">夜市开张大吉</div>' +
-      '<div class="ad-sub">4399 上线后这里播放平台激励视频；本地版演示 3 秒后自动加次数。</div>' +
+      '<div class="ad-sub">接入平台激励视频后这里播放真实广告；本地版演示 3 秒后自动加次数。</div>' +
       '<div class="ad-count" id="adCount">3</div></div>';
     document.body.appendChild(mask);
     var left = 3;
@@ -1669,7 +1669,7 @@
     var f = PENDING;
     return '<div class="home-audio">' + audioBtns() + '</div>' +
       '<div class="home-head">' +
-      '<div class="sign">滁州夜市</div>' +
+      '<div class="sign">夜市</div>' +
       '<div class="subtitle">串 串 摊 · 速 玩 版</div>' +
       '<div class="pill">有人给你下了战书</div></div>' +
       sceneHtml(null, false) +
@@ -1712,7 +1712,7 @@
     var t = G.title, st = G.stat;
     var stageName = STAGES[st.stage] ? STAGES[st.stage].name : '';
     if (G.mode === 'invite') {
-      return '【滁州夜市 · 串串摊】' + stageName + '摆完 7 晚，净赚 ¥' + st.totalProfit +
+      return '【夜市 · 串串摊】' + stageName + '摆完 7 晚，净赚 ¥' + st.totalProfit +
         '、押准 ' + st.accurate + ' 晚，最赚的一晚 ¥' + st.bestNight +
         '。同一条街，敢不敢再摆一遍？\n点开应战：' + G.duelLink;
     }
@@ -1721,11 +1721,11 @@
         ? '对战 ' + G.foe.name + '：我 ¥' + st.totalProfit + ' vs 对方 ¥' + G.foe.profit
         : '第 ' + G.cycle + ' 周目 · ' + stageName + ' · 7 天速玩' +
           (SAVE.clears ? '（已通 ' + SAVE.clears + ' 个周目）' : ''));
-    return '【滁州夜市 · 串串摊 速玩版】' + extra +
+    return '【夜市 · 串串摊 速玩版】' + extra +
       '\n7 天押准 ' + st.accurate + ' 晚，净赚 ¥' + st.totalProfit + '，平均只差 ' + st.avgDiff + ' 签' +
       '\n最赚的一晚 ¥' + st.bestNight + '，靠定价多赚 ¥' + st.priceGain + '，满堂彩 ' + st.jackpots + ' 次' +
       '\n拿下称号【' + t.name + '】——' + t.desc +
-      '\n来 4399 搜「滁州夜市」，看你能不能比我赚得多！';
+      '\n夜市见——你也来摆一摊，看谁更能赚！';
   }
   function copyText(txt, msg) {
     var m = msg || '战书已复制，发给好友吧！';

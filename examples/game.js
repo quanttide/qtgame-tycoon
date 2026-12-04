@@ -822,7 +822,7 @@
   }
   function sceneHtml(d, big) {
     return '<div class="scene' + (big ? ' big' : '') + '">' + bulbsHtml() +
-      '<div class="scene-sign">滁 州 夜 市</div>' +
+      '<div class="scene-sign">串 串 摊</div>' +
       '<div class="scene-caption">' + (d ? d.weather.name + (d.weekend ? ' · 周末夜' : '') : '夜市 · 串串摊') + '</div>' +
       '<div class="steam"><i></i><i></i><i></i></div>' +
       '<div class="stall"><div class="awning"></div></div>' +

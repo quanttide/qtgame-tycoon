@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- TapTap 版接入平台激励视频：`src/game.js` 新增 `playAd()`，走 `tap.createRewardedVideoAd` 单例，只认 `onClose` 的 `isEnded === true` 发奖，中途关掉只提示；`.show()` 失败按官方建议 `load()` 后重试一次，再无填充就 toast，不卡玩法
+- 平台发布版本差异收进 feature flag：`scripts/build.mjs` 的 `FLAGS` 表按目标（web / xhs / taptap）注入 `window.QT_FLAGS`，运行期只读；广告位 id 由 `TAPTAP_REWARDED_AD_UNIT_ID` 构建时传入，不进仓库。没广告位时自动退回 3 秒演示位
+
 ### Fixed
 
 - 官网发版后资源仍命旧缓存：`src/index.html` 与 `src/game.js` 里的 `?v=20261115o` 是写死的常量，地址从不变化，浏览器与 CDN 一直用 11-15 那份（线上文件其实已是新版，`/assets/game.js` 与源码逐字节一致）。改为构建期注入内容指纹（`game.js` + `style.css` 的 sha256 前 8 位），内容一变地址自动变；web / xhs / taptap 三个目标同源生效，源码里的占位符保留不动

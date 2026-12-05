@@ -11,6 +11,11 @@
   var FIXED = 80;     // 每晚固定成本
   var MIN_BET = 40, MAX_BET = 200;
 
+  // ==================== 平台开关（feature flag）====================
+  // 平台发布版本的差异全部在构建期注入的这一份表里（scripts/build.mjs 的 FLAGS），
+  // 运行期只读不改判：ads 关掉就没有广告位，adUnitId 为空或容器没给 tap 广告能力就退回演示位。
+  var FLAGS = window.QT_FLAGS || { ads: false, adUnitId: '' };
+
   // ==================== 消息钱袋 / 次数限制 ====================
   // 开局专款 ¥50，只用于买线索，不进经营净利（不污染已调平的周目目标）。
   // 一回合（7 天 / 一段）最多买 5 次，其中「数人头」最多 3 次；
@@ -1018,7 +1023,9 @@
       '<div class="topup-btns">' +
       '<button class="btn topup-btn" data-act="topupShare">转 发 加 次 数</button>' +
       '<button class="btn topup-btn alt" data-act="topupAd">看 激 励 加 次 数</button>' +
-      '</div><div class="topup-note">静态版接不了真实广告 SDK，激励位为演示；接入平台激励视频后此处播放真实广告。</div></div>';
+      '</div><div class="topup-note">' + (platformAdReady()
+        ? '看完整段视频才能加次数；广告没加载出来时稍后再试。'
+        : '本版未接广告位，激励位为演示；开通广告位的版本此处播放真实广告。') + '</div></div>';
     return '<div class="card plan-card">' +
       '<div class="plan-title">今晚先去打听 <span class="muted">今晚还能跑 ' + G.clueLeft + ' 趟</span></div>' +
       purse +
@@ -1295,9 +1302,8 @@
     toast('花了 ¥' + cost + '，' + c.name + '回来了');
   }
 
-  // 转发 / 激励：放宽次数与钱袋。纯静态 H5 接不了真实激励视频，
-  // 这里用「复制邀请链接」和「演示位 3 秒」两条真实可完成的路径；
-  // 接入平台激励视频后把 playAdDemo 换成平台回调即可。
+  // 转发 / 激励：放宽次数与钱袋。转发走「复制邀请链接」；
+  // 激励走平台激励视频（TapTap 包打开 ads 开关时为真实广告），没有广告能力时用 3 秒演示位，不拦玩法。
   function grantTopup() {
     G.topups += 1;
     G.buyMax += TOPUP_TIMES;
@@ -1318,12 +1324,38 @@
     copyText(txt, '链接已备好 · 复制发给好友！机会 +' + TOPUP_TIMES + ' 次、消息金 +¥' + TOPUP_CASH);
     grantTopup();
   }
+  // 激励视频只认 onClose 的 isEnded：看完才发奖，中途关掉不给。
+  // 单例：重复调 createRewardedVideoAd 返回同一实例，所以只建一次、回调只绑一次。
+  var rewardedAd = null;
+  function platformAdReady() {
+    return !!FLAGS.ads && !!FLAGS.adUnitId &&
+      typeof tap !== 'undefined' && tap && typeof tap.createRewardedVideoAd === 'function';
+  }
+  function giveAdReward() {
+    grantTopup();
+    toast('激励看完 · 机会 +' + TOPUP_TIMES + ' 次、消息金 +¥' + TOPUP_CASH);
+  }
+  function playAd() {
+    if (!platformAdReady()) { playAdDemo(); return; }
+    if (!rewardedAd) {
+      rewardedAd = tap.createRewardedVideoAd({ adUnitId: FLAGS.adUnitId });
+      rewardedAd.onClose(function (res) {
+        if (res && res.isEnded) giveAdReward();
+        else toast('看完视频才能加次数');
+      });
+      rewardedAd.onError(function () { toast('广告没加载出来，稍后再试'); });
+    }
+    rewardedAd.show().catch(function () {
+      rewardedAd.load().then(function () { return rewardedAd.show(); })
+        .catch(function () { toast('暂无广告，稍后再试'); });
+    });
+  }
   function playAdDemo() {
     var mask = document.createElement('div');
     mask.className = 'ad-mask';
     mask.innerHTML = '<div class="ad-box"><div class="ad-tag">激 励 视 频 · 演 示 位</div>' +
       '<div class="ad-emoji">灯</div><div class="ad-title">夜市开张大吉</div>' +
-      '<div class="ad-sub">接入平台激励视频后这里播放真实广告；本地版演示 3 秒后自动加次数。</div>' +
+      '<div class="ad-sub">未接广告位时演示 3 秒后自动加次数；开通广告位的版本这里播放真实广告。</div>' +
       '<div class="ad-count" id="adCount">3</div></div>';
     document.body.appendChild(mask);
     var left = 3;
@@ -1879,7 +1911,7 @@
         copyInvite();
         break;
       case 'topupAd':
-        playAdDemo();
+        playAd();
         break;
       case 'copylink':
         copyText(G.duelLink);

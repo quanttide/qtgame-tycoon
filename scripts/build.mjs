@@ -24,12 +24,22 @@ const RESOURCES = ["game.js", "style.css", ...AUDIO];
 // 资源地址里的 ?v= 是缓存键：源码写死一个常量，地址永不变化，发版后浏览器与 CDN 仍命中旧文件。
 // 构建时换成本次内容指纹（game.js + style.css 的 sha256 前 8 位），内容一变地址就变。
 const VER_PLACEHOLDER = "v=20261115o";
+// 平台发布版本的差异只有一处：这份 FLAGS 表在构建期注入 index.html，运行期（game.js）只读不改判。
+// 广告位 id 属账号数据，不进仓库：构建 TapTap 包时用 TAPTAP_REWARDED_AD_UNIT_ID 传入，缺省则退回演示位。
+const FLAGS = {
+  web:    { ads: false, adUnitId: "" },
+  xhs:    { ads: false, adUnitId: "" },
+  taptap: { ads: true,  adUnitId: process.env.TAPTAP_REWARDED_AD_UNIT_ID || "" }
+};
+const FLAG_SRC = '{"ads":false,"adUnitId":""}';
+
 const verHash = (() => {
   const h = createHash("sha256");
   for (const name of TEXT) h.update(readFileSync(resolve(src, name)));
   return h.digest("hex").slice(0, 8);
 })();
 const bust = (text) => text.replaceAll(VER_PLACEHOLDER, `v=${verHash}`);
+const withFlags = (html) => html.replace(FLAG_SRC, JSON.stringify(FLAGS[target]));
 
 const target = (process.argv[2] || "web").toLowerCase();
 if (!["web", "xhs", "taptap"].includes(target)) {
@@ -51,7 +61,7 @@ if (target === "web") {
     if (TEXT.includes(name)) writeFileSync(resolve(assets, name), bust(readFileSync(resolve(src, name), "utf8")), "utf8");
     else cpSync(resolve(src, name), resolve(assets, name));
   }
-  writeFileSync(resolve(out, "index.html"), bust(html).replace("<head>", '<head>\n<base href="assets/">'), "utf8");
+  writeFileSync(resolve(out, "index.html"), withFlags(bust(html).replace("<head>", '<head>\n<base href="assets/">')), "utf8");
 } else {
   // 平铺：index.html 与资源同级，引用已是相对路径，不需要 base
   for (const name of RESOURCES) {
@@ -59,7 +69,7 @@ if (target === "web") {
     if (TEXT.includes(name)) writeFileSync(resolve(out, name), bust(readFileSync(resolve(src, name), "utf8")), "utf8");
     else cpSync(resolve(src, name), resolve(out, name));
   }
-  writeFileSync(resolve(out, "index.html"), bust(html), "utf8");
+  writeFileSync(resolve(out, "index.html"), withFlags(bust(html)), "utf8");
 }
 
 // 小红书要上传 zip：压缩「与 index.html 同级的内容」本身，解压后 index.html 直接在根

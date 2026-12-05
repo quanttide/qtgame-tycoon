@@ -46,6 +46,23 @@ docs/            # 开发文档（玩法、页面设计）
 
 运行时平台判定与构建无关，都在 `src/game.js`：检测 `window.xhs` 走容器分支（容器 Storage 存档、长按复制、跳过 BGM），否则走浏览器分支——官网与 TapTap 同为浏览器环境，共用一条分支。平台差异资料见领域仓 `data/library/taptap/`。
 
+### 平台开关（feature flag）
+
+平台之间的行为差异走构建期注入的开关表，不靠运行时猜：`scripts/build.mjs` 的 `FLAGS` 按目标写进 `index.html` 的 `window.QT_FLAGS`，`src/game.js` 只读不改判。
+
+| 开关 | web | xhs | taptap |
+|------|-----|-----|--------|
+| `ads`（是否走平台激励视频） | false | false | true |
+| `adUnitId`（广告位 id） | 空 | 空 | 构建时从 `TAPTAP_REWARDED_AD_UNIT_ID` 读 |
+
+广告位 id 属账号数据，不进仓库：
+
+```bash
+TAPTAP_REWARDED_AD_UNIT_ID=你的广告位id npm run build:taptap
+```
+
+没填 id、或容器没提供 `tap.createRewardedVideoAd`（官网、小红书、本地预览），激励按钮退回 3 秒演示位，玩法不受影响。
+
 ## 代码质量
 
 pre-commit 钩子在每次提交前运行 ESLint 与 TypeScript 类型检查：

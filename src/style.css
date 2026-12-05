@@ -187,8 +187,6 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bor
 .quick{display:flex;justify-content:center;margin-top:9px;flex-wrap:wrap}
 .quick .btn{padding:7px 11px;font-size:12px;box-shadow:0 2px 0 #d9b581}
 .pot-note{text-align:center;font-size:11.5px;color:var(--sub);margin-top:8px}
-.tutorial{background:#fff3cd;border:2px dashed #e8a63c;border-radius:14px;padding:9px 12px;
-  font-size:12.5px;font-weight:700;color:#8a5310;margin-bottom:10px;animation:pop .35s ease-out both}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 .duo-banner{background:linear-gradient(90deg,#3b7fd6,#38c6b4);color:#fff;border-radius:12px;
   padding:8px 12px;font-size:13px;font-weight:800;text-align:center;margin-bottom:10px}
@@ -573,6 +571,27 @@ body{
 .mg-title{flex-wrap:wrap}
 .mg-title span{white-space:nowrap;font-size:10.5px}
 /* 消息钱袋 / 次数条：独立预算与限制一眼可见 */
+/* ---------- 一屏一步 ---------- */
+.steps{display:flex;gap:7px;margin:0 0 10px}
+.step{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:8px 4px;border:2px solid rgba(255,214,122,.3);border-radius:12px;
+  background:rgba(20,10,30,.55);color:#e7cfa8;font-size:12.5px;font-weight:800;
+  font-family:inherit;cursor:pointer;transition:transform .12s,border-color .12s}
+.step b{width:17px;height:17px;line-height:17px;border-radius:50%;text-align:center;
+  font-size:10.5px;background:rgba(255,214,122,.28);color:#ffe9c8}
+.step.on{border-color:var(--gold);background:linear-gradient(180deg,#ffd45e,#ffb03a);color:#4a2a10}
+.step.on b{background:#4a2a10;color:#ffd45e}
+.step.past{opacity:.72}
+.step:active{transform:translateY(2px)}
+.ghost-line{display:block;width:100%;margin-top:9px;padding:7px 0;border:none;
+  background:transparent;color:var(--sub);font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer}
+.ghost-line:active{opacity:.6}
+/* 底部动作栏：一步一个主按钮，回退放左边小按钮 */
+#app>.open-bar .bar-row{display:flex;align-items:stretch;gap:8px;pointer-events:none}
+#app>.open-bar .bar-row .btn-big{flex:1;pointer-events:auto}
+#app>.open-bar .bar-row .step-back{flex:0 0 auto;pointer-events:auto;padding:0 12px;
+  font-size:12.5px;white-space:nowrap}
+
 .intel-purse{background:rgba(246,232,203,.92);border:1px solid rgba(122,58,24,.18);
   border-radius:8px;padding:6px 9px;margin:6px 0 9px;font-size:11.5px;
   color:#6b4a2f;font-weight:700;line-height:1.65}

@@ -871,7 +871,8 @@
       foe: opts.foe || null, duelLink: '',
       rookie: (SAVE.plays === 0),
       miniGoals: [], hlShown: false, recordShown: false, pack: 0,
-      miniHit: 0, nightCoinsSum: 0, cycleCoinBonus: 0, nextCycle: null
+      miniHit: 0, nightCoinsSum: 0, cycleCoinBonus: 0, nextCycle: null,
+      step: 0, topupOpen: false, detailOpen: false
     };
     // 每晚一个够得着的小目标：让每晚上都有正反馈，而不是苦等 7 天的大结算
     for (var mi = 0; mi < DAYS; mi++) G.miniGoals.push(Math.round((80 + stage * 40 + mi * 8) * cm / 10) * 10);
@@ -997,7 +998,27 @@
     if (G.intelCash < clueCost(c)) return '钱不够';
     return null;
   }
-  function renderPlanPanel(d) {
+  // 「今晚的打算」拆成三步，一屏一步：
+  //   ① 打听（可跳过，免费情报 + 花钱买确定性）② 写价牌 ③ 备几签 → 开张
+  // 每步只显示这一步要用的信息和按钮，走完一步玩家自己点下一步；步骤条可回退。
+  var STEP_NAMES = ['打听', '价牌', '备签'];
+  function stepNow() {
+    if (G.step === 0 && G.clueLeft <= 0) return 1;   // 今晚腿跑完了，打听那步没得点
+    return G.step;
+  }
+  function stepBar() {
+    var cur = stepNow(), out = '<div class="steps">';
+    for (var i = 0; i < 3; i++) {
+      out += '<button class="step' + (i === cur ? ' on' : '') + (i < cur ? ' past' : '') +
+        '" data-act="step" data-v="' + i + '"><b>' + (i + 1) + '</b>' + STEP_NAMES[i] + '</button>';
+    }
+    return out + '</div>';
+  }
+
+  // ① 打听：今晚有多少人。免费的看街坊和军师，花钱的买更准的数。
+  function stepIntel(d) {
+    var truthTag = (G.clueLog.indexOf('truth') >= 0)
+      ? ' <span class="tag ' + (d.rumorTrue ? 'tag-up' : 'tag-down') + '">' + (d.rumorTrue ? '已验 · 真' : '已验 · 假') + '</span>' : '';
     var clues = CLUES.map(function (c) {
       var done = G.clueLog.indexOf(c.id) >= 0;
       var lock = clueLock(c);
@@ -1009,56 +1030,56 @@
     var revealed = G.clueLog.map(function (id) {
       return '<div class="clue-result">' + clueText(d, id) + '</div>';
     }).join('');
-    var prices = '';
-    for (var p = PRICE_MIN; p <= PRICE_MAX; p++) {
-      prices += '<button class="price-btn' + (p === G.price ? ' on' : '') +
-        (p >= 4 ? ' jp' : '') + '" data-act="price" data-v="' + p + '">¥' + p + '</button>';
-    }
-    var purse = '<div class="intel-purse">消息钱袋 <b>¥' + G.intelCash + '</b>　·　本回合 <b>' +
-      G.clueBuys + '/' + G.buyMax + '</b> 次　·　数人头 <b>' + G.clueCountBuys + '/' + G.countMax + '</b>' +
-      (G.topups ? '　·　已加 <b>' + G.topups + '</b> 回' : '') + '</div>';
-    var topup = '<div class="topup-box">' +
-      '<div class="topup-tip">还想多打听？转发给好友 / 看段激励 → 再加 <b>' + TOPUP_TIMES +
-      '</b> 次、补 <b>¥' + TOPUP_CASH + '</b> 消息金、数人头额度 <b>+' + TOPUP_COUNT + '</b>。</div>' +
-      '<div class="topup-btns">' +
-      '<button class="btn topup-btn" data-act="topupShare">转 发 加 次 数</button>' +
-      '<button class="btn topup-btn alt" data-act="topupAd">看 激 励 加 次 数</button>' +
-      '</div><div class="topup-note">' + (platformAdReady()
-        ? '看完整段视频才能加次数；广告没加载出来时稍后再试。'
-        : '本版未接广告位，激励位为演示；开通广告位的版本此处播放真实广告。') + '</div></div>';
+    var topup = G.topupOpen
+      ? '<div class="topup-box">' +
+        '<div class="topup-tip">再加 <b>' + TOPUP_TIMES + '</b> 次、补 <b>¥' + TOPUP_CASH + '</b> 消息金、数人头额度 <b>+' + TOPUP_COUNT + '</b>。</div>' +
+        '<div class="topup-btns">' +
+        '<button class="btn topup-btn" data-act="topupShare">转 发 加 次 数</button>' +
+        '<button class="btn topup-btn alt" data-act="topupAd">看 激 励 加 次 数</button>' +
+        '</div><div class="topup-note">' + (platformAdReady()
+          ? '看完整段视频才能加次数；广告没加载出来时稍后再试。'
+          : '本版未接广告位，激励位为演示；开通广告位的版本此处播放真实广告。') + '</div></div>'
+      : '<button class="ghost-line" data-act="topup">次数不够？转发或看段激励 ›</button>';
     return '<div class="card plan-card">' +
-      '<div class="plan-title">今晚先去打听 <span class="muted">今晚还能跑 ' + G.clueLeft + ' 趟</span></div>' +
-      purse +
-      '<div class="clue-row">' + clues + '</div>' + revealed + topup +
-      '<div class="plan-title" style="margin-top:13px">价牌写多少钱 <span class="muted">每签净赚 ¥' + (G.price - COST).toFixed(1) + '</span></div>' +
-      '<div class="price-row">' + prices + '</div>' +
-      '<div class="plan-hint">价高客人少、价低客人多；先看老摊主那句挑不挑价，再定。<br>' +
-      '<b class="jp-tip">价牌 ¥4 起，押准了有「满堂彩」：净利再 +35%、外加 ¥40</b></div>' +
-      '</div>';
-  }
-
-  function renderDay() {
-    var d = G.week[G.day];
-    var masterBet = d.guess;                 // 军师的有偏预测，不再是答案
-    var tut = (!SAVE.doneTutorial && G.day === 0)
-      ? '<div class="tutorial">👉 拖滑块备几签 → 点「开张」就行！<br>开局送 <b>¥50 消息金</b>：打听线索能问到准数；本回合最多 5 次，数人头最多 3 次。</div>' : '';
-    var hud = '<div class="hud"><span class="day">第 ' + (G.day + 1) + '/' + DAYS + ' 天</span>' +
-      '<span>现金 ¥' + G.cash + '</span>' +
-      '<span class="stars">' + starsHtml(G.stars) + '</span>' +
-      '<span class="combo">连准 ' + G.combo + '</span></div>';
-    var truthTag = (G.clueLog.indexOf('truth') >= 0)
-      ? ' <span class="tag ' + (d.rumorTrue ? 'tag-up' : 'tag-down') + '">' + (d.rumorTrue ? '已验 · 真' : '已验 · 假') + '</span>' : '';
-    var intel = '<div class="card">' +
-      '<div class="intel-row"><span class="ico">' + d.weather.icon + '</span><span class="txt"><span class="who">今晚天气</span>' +
-      d.weather.name + ' · ' + d.weather.line + (d.weekend ? '，<b>周末夜更热闹</b>' : '') + '</span></div>' +
+      '<div class="plan-title">今晚先去打听 <span class="muted">还能跑 ' + G.clueLeft + ' 趟</span></div>' +
       '<div class="intel-row"><span class="ico">🗣️</span><span class="txt"><span class="who">街坊说</span>' +
       d.rumorLine + ' <span class="tag ' + (d.rumorUp ? 'tag-up' : 'tag-down') + '">' + (d.rumorUp ? '↑ 人多' : '↓ 人少') + '</span>' + truthTag + '</span></div>' +
       '<div class="intel-row"><span class="ico">🤖</span><span class="txt"><span class="who">军师（越到后面越有底 ' + hintBar(G.day) + '）· 也会看走眼</span>' +
       '我看今晚大概 <b>' + d.masterLow + '～' + d.masterHigh + '</b> 人。' + d.masterLine +
       (G.day >= 1 ? '<br><span class="bias-hint">街坊点破 · ' + d.biasHint + '</span>' : '') + '</span></div>' +
-      '<div class="intel-row"><span class="ico">👴</span><span class="txt"><span class="who">老摊主</span>' + d.oldLine + '</span></div>' +
+      '<div class="intel-purse">消息钱袋 <b>¥' + G.intelCash + '</b>　·　本回合 <b>' +
+      G.clueBuys + '/' + G.buyMax + '</b> 次　·　数人头 <b>' + G.clueCountBuys + '/' + G.countMax + '</b>' +
+      (G.topups ? '　·　已加 <b>' + G.topups + '</b> 回' : '') + '</div>' +
+      '<div class="clue-row">' + clues + '</div>' + revealed + topup +
       '</div>';
-    var betPanel = '<div class="card">' +
+  }
+
+  // ② 写价牌：老摊主那句挑不挑价，就是这一步的输入。
+  function stepPrice(d) {
+    var taste = G.clueLog.indexOf('taste') >= 0
+      ? '老客说今晚客人<b>' + ELASTIC[d.elastic].name + '</b>，价牌写 <b>¥' + ELASTIC[d.elastic].best + '</b> 最划算。'
+      : d.oldLine;
+    var prices = '';
+    for (var p = PRICE_MIN; p <= PRICE_MAX; p++) {
+      prices += '<button class="price-btn' + (p === G.price ? ' on' : '') +
+        (p >= 4 ? ' jp' : '') + '" data-act="price" data-v="' + p + '">¥' + p + '</button>';
+    }
+    return '<div class="card plan-card">' +
+      '<div class="plan-title">价牌写多少钱 <span class="muted">每签净赚 ¥' + (G.price - COST).toFixed(1) + '</span></div>' +
+      '<div class="intel-row"><span class="ico">👴</span><span class="txt"><span class="who">老摊主</span>' + taste + '</span></div>' +
+      '<div class="price-row">' + prices + '</div>' +
+      '<div class="plan-hint">价高客人少、价低客人多。<span class="jp-tip">¥4 起押准有「满堂彩」：净利 +35%、外加 ¥40</span></div>' +
+      '</div>';
+  }
+
+  // ③ 备几签：把前面问到的数落到滑块上，然后开张。
+  function stepBet(d) {
+    var counted = G.clueLog.indexOf('count') >= 0
+      ? '<div class="intel-row"><span class="ico">👥</span><span class="txt"><span class="who">数人头</span>' + clueText(d, 'count') + '</span></div>' : '';
+    return '<div class="card plan-card">' +
+      '<div class="plan-title">今晚备几签' +
+      (G.mode === 'solo' ? ' <span class="muted">今晚小目标 ¥' + G.miniGoals[G.day] + '</span>' : '') + '</div>' +
+      counted +
       '<div class="bet-num">今晚备 <b id="betNum">' + G.bet + '</b> 签 <span class="muted">（最多 200）</span></div>' +
       '<div class="slider-wrap"><input type="range" id="betSlider" min="' + MIN_BET + '" max="' + MAX_BET + '" step="5" value="' + G.bet + '"></div>' +
       '<div class="scale"><span>40 签</span><span>120 签</span><span>200 签</span></div>' +
@@ -1067,21 +1088,37 @@
       '<button class="btn" data-act="adj" data-delta="-10">−10</button>' +
       '<button class="btn" data-act="adj" data-delta="10">+10</button>' +
       '<button class="btn" data-act="adj" data-delta="20">+20</button>' +
-      '<button class="btn" data-act="master" data-v="' + masterBet + '">照军师说的</button>' +
+      '<button class="btn" data-act="master" data-v="' + d.guess + '">照军师说的</button>' +
       '</div>' +
       '<div class="pot-note">每签卖 ¥' + G.price + ' · 成本 ¥1.2 · 备多了剩串要倒掉</div>' +
       '</div>';
+  }
+
+  function renderDay() {
+    var d = G.week[G.day];
+    var cur = stepNow();
+    // 步骤条本身已经说明「一屏一步」，不再压一条教程横幅；
+    // SAVE.doneTutorial 仍保留（存档里已有这个字段，删了会动存档结构）。
+    var hud = '<div class="hud"><span class="day">第 ' + (G.day + 1) + '/' + DAYS + ' 天</span>' +
+      '<span>现金 ¥' + G.cash + '</span>' +
+      '<span class="stars">' + starsHtml(G.stars) + '</span>' +
+      '<span class="combo">连准 ' + G.combo + '</span></div>';
     var modeLine = '';
     if (G.mode === 'invite') modeLine = '<div class="duo-banner">战书局 · 押完 7 晚生成链接，发给好友应战</div>';
     else if (G.mode === 'duel' && G.foe) modeLine = '<div class="duo-banner">应战中 · 好友第 ' + (G.day + 1) + ' 晚押了 ' + G.foe.bets[G.day] + ' 签，别照抄</div>';
     else if (G.mode === 'rival' && G.foe) modeLine = '<div class="duo-banner">对手「' + G.foe.name + '」· 电脑摊主，同一条街各押各的</div>';
     else if (G.mode === 'solo') modeLine = '<div class="stage-line">第 ' + G.cycle + ' 周目 · 第 ' + (G.stage + 1) + '/' + STAGES.length + ' 段 · ' +
       STAGES[G.stage].name + '　目标 ¥' + goalFor(G.stage, G.cycle) +
-      '　已赚 <b>¥' + G.totalProfit + '</b>　<span class="mini-goal">今晚小目标 ¥' +
-      G.miniGoals[G.day] + '</span></div>';
-    return topbar() + hud + modeLine +
-      sceneHtml(d, false) + tut + intel + renderPlanPanel(d) + betPanel +
-      '<div class="open-bar"><button class="btn-big" data-act="open">开 张 ！</button></div>';
+      '　已赚 <b>¥' + G.totalProfit + '</b></div>';
+    var panel = cur === 0 ? stepIntel(d) : (cur === 1 ? stepPrice(d) : stepBet(d));
+    var action = cur === 2
+      ? '<button class="btn-big" data-act="open">开 张 ！</button>'
+      : '<div class="bar-row">' +
+        (cur === 0 ? '' : '<button class="btn step-back" data-act="step" data-v="' + (cur - 1) + '">‹ 上一步</button>') +
+        '<button class="btn-big" data-act="step" data-v="' + (cur + 1) + '">' +
+        (cur === 0 ? '下一步 · 写价牌' : '下一步 · 备几签') + '</button></div>';
+    return topbar() + hud + modeLine + sceneHtml(d, false) + stepBar() + panel +
+      '<div class="open-bar">' + action + '</div>';
   }
 
   // ==================== 开奖骨架 ====================
@@ -1181,8 +1218,10 @@
     return '<div class="title-card"><div class="crown">' + t.icon + '</div>' +
       '<h2>' + t.name + '</h2><p>' + t.desc + '</p></div>' +
       stageHtml + renderPrize(st) +
-      '<div class="card">' + statHtml + thrillHtml +
-      '<div class="stars-line">收摊口碑 ' + starsHtml(G.stars) + '　·　最准的一晚差 ' + st.bestDiff + ' 签</div></div>' +
+      '<div class="card">' + statHtml +
+      '<div class="stars-line">收摊口碑 ' + starsHtml(G.stars) + '　·　最准的一晚差 ' + st.bestDiff + ' 签</div>' +
+      '<button class="ghost-line" data-act="detail">' + (G.detailOpen ? '收起细账' : '看这一周的细账 ›') + '</button>' +
+      (G.detailOpen ? thrillHtml : '') + '</div>' +
       unlockHtml + dailyHtml + vsOut + inviteOut +
       mainBtn +
       '<div class="mini-btns" style="margin-top:10px">' +
@@ -1276,6 +1315,13 @@
     document.body.classList.add('in-day');
     $('app').innerHTML = deEmoji(renderDay());
     window.scrollTo(0, y);
+  }
+  function setStep(v) {
+    G.step = clamp(v, 0, 2);
+    document.body.classList.add('in-day');
+    $('app').innerHTML = deEmoji(renderDay());
+    window.scrollTo(0, 0);
+    sfx.tick();
   }
   function setPrice(v) {
     G.price = clamp(Math.round(v), PRICE_MIN, PRICE_MAX);
@@ -1673,6 +1719,7 @@
     G.price = DEFAULT_PRICE;
     G.clueLeft = STAGES[G.stage].runs; G.clueLog = [];
     G.hlShown = false; G.pack = 0; G.miniHit = 0;
+    G.step = 0; G.topupOpen = false;
     go('day');
   }
 
@@ -1856,6 +1903,15 @@
       case 'start':
         newGame(t.dataset.mode || 'solo',
           t.dataset.stage != null ? { stage: Number(t.dataset.stage) } : {});
+        break;
+      case 'step':
+        setStep(Number(t.dataset.v));
+        break;
+      case 'topup':
+        G.topupOpen = !G.topupOpen; refreshDay();
+        break;
+      case 'detail':
+        G.detailOpen = !G.detailOpen; render();
         break;
       case 'price':
         setPrice(Number(t.dataset.v));

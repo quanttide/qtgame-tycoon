@@ -872,7 +872,7 @@
       rookie: (SAVE.plays === 0),
       miniGoals: [], hlShown: false, recordShown: false, pack: 0,
       miniHit: 0, nightCoinsSum: 0, cycleCoinBonus: 0, nextCycle: null,
-      step: 0, topupOpen: false, detailOpen: false
+      step: 0, detailOpen: false
     };
     // 每晚一个够得着的小目标：让每晚上都有正反馈，而不是苦等 7 天的大结算
     for (var mi = 0; mi < DAYS; mi++) G.miniGoals.push(Math.round((80 + stage * 40 + mi * 8) * cm / 10) * 10);
@@ -1030,16 +1030,18 @@
     var revealed = G.clueLog.map(function (id) {
       return '<div class="clue-result">' + clueText(d, id) + '</div>';
     }).join('');
-    var topup = G.topupOpen
-      ? '<div class="topup-box">' +
-        '<div class="topup-tip">再加 <b>' + TOPUP_TIMES + '</b> 次、补 <b>¥' + TOPUP_CASH + '</b> 消息金、数人头额度 <b>+' + TOPUP_COUNT + '</b>。</div>' +
-        '<div class="topup-btns">' +
-        '<button class="btn topup-btn" data-act="topupShare">转 发 加 次 数</button>' +
-        '<button class="btn topup-btn alt" data-act="topupAd">看 激 励 加 次 数</button>' +
-        '</div><div class="topup-note">' + (platformAdReady()
-          ? '看完整段视频才能加次数；广告没加载出来时稍后再试。'
-          : '本版未接广告位，激励位为演示；开通广告位的版本此处播放真实广告。') + '</div></div>'
-      : '<button class="ghost-line" data-act="topup">次数不够？转发或看段激励 ›</button>';
+    // 加次数入口常驻、带价值上屏：折成小字时压根看不见（0 点击的直接原因）。
+    var topup = '<div class="topup-box">' +
+      '<div class="topup-tip">次数不够就加：再多问 <b>' + TOPUP_TIMES + '</b> 次、补 <b>¥' + TOPUP_CASH +
+      '</b> 消息金、数人头额度 <b>+' + TOPUP_COUNT + '</b>。</div>' +
+      '<div class="topup-btns">' +
+      '<button class="btn topup-btn alt" data-act="topupAd">看 激 励<br><span class="tb-val">+' + TOPUP_TIMES +
+      ' 次 · +¥' + TOPUP_CASH + '</span></button>' +
+      '<button class="btn topup-btn" data-act="topupShare">转 发<br><span class="tb-val">+' + TOPUP_TIMES +
+      ' 次 · +¥' + TOPUP_CASH + '</span></button>' +
+      '</div><div class="topup-note">' + (platformAdReady()
+        ? '看完整段视频才能加次数；广告没加载出来时稍后再试。'
+        : '本版未接广告位，激励位为演示；开通广告位的版本此处播放真实广告。') + '</div></div>';
     return '<div class="card plan-card">' +
       '<div class="plan-title">今晚先去打听 <span class="muted">还能跑 ' + G.clueLeft + ' 趟</span></div>' +
       '<div class="intel-row"><span class="ico">🗣️</span><span class="txt"><span class="who">街坊说</span>' +
@@ -1050,7 +1052,7 @@
       '<div class="intel-purse">消息钱袋 <b>¥' + G.intelCash + '</b>　·　本回合 <b>' +
       G.clueBuys + '/' + G.buyMax + '</b> 次　·　数人头 <b>' + G.clueCountBuys + '/' + G.countMax + '</b>' +
       (G.topups ? '　·　已加 <b>' + G.topups + '</b> 回' : '') + '</div>' +
-      '<div class="clue-row">' + clues + '</div>' + revealed + topup +
+      '<div class="clue-row">' + clues + '</div>' + topup + revealed +
       '</div>';
   }
 
@@ -1719,7 +1721,7 @@
     G.price = DEFAULT_PRICE;
     G.clueLeft = STAGES[G.stage].runs; G.clueLog = [];
     G.hlShown = false; G.pack = 0; G.miniHit = 0;
-    G.step = 0; G.topupOpen = false;
+    G.step = 0;
     go('day');
   }
 
@@ -1906,9 +1908,6 @@
         break;
       case 'step':
         setStep(Number(t.dataset.v));
-        break;
-      case 'topup':
-        G.topupOpen = !G.topupOpen; refreshDay();
         break;
       case 'detail':
         G.detailOpen = !G.detailOpen; render();

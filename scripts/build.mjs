@@ -9,6 +9,7 @@
 // 包体形态是构建期差异；运行时平台判定在 src/game.js（window.xhs → 容器存档 / 长按复制 / 跳过 BGM），
 // TapTap 与官网同为浏览器环境，走同一条分支，无需专用代码。
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,7 +18,18 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const src = resolve(root, "src");
 
 const AUDIO = ["bgm.mp3", "bgm_alt.mp3"];
+const TEXT = ["game.js", "style.css"];
 const RESOURCES = ["game.js", "style.css", ...AUDIO];
+
+// 资源地址里的 ?v= 是缓存键：源码写死一个常量，地址永不变化，发版后浏览器与 CDN 仍命中旧文件。
+// 构建时换成本次内容指纹（game.js + style.css 的 sha256 前 8 位），内容一变地址就变。
+const VER_PLACEHOLDER = "v=20261115o";
+const verHash = (() => {
+  const h = createHash("sha256");
+  for (const name of TEXT) h.update(readFileSync(resolve(src, name)));
+  return h.digest("hex").slice(0, 8);
+})();
+const bust = (text) => text.replaceAll(VER_PLACEHOLDER, `v=${verHash}`);
 
 const target = (process.argv[2] || "web").toLowerCase();
 if (!["web", "xhs", "taptap"].includes(target)) {
@@ -34,15 +46,20 @@ const html = readFileSync(resolve(src, "index.html"), "utf8");
 if (target === "web") {
   // 资源统一进 assets/，HTML 注入相对 base 让所有相对引用落到 assets/
   const assets = resolve(out, "assets");
-  for (const name of RESOURCES) cpSync(resolve(src, name), resolve(assets, name));
-  writeFileSync(resolve(out, "index.html"), html.replace("<head>", '<head>\n<base href="assets/">'), "utf8");
+  mkdirSync(assets, { recursive: true });
+  for (const name of RESOURCES) {
+    if (TEXT.includes(name)) writeFileSync(resolve(assets, name), bust(readFileSync(resolve(src, name), "utf8")), "utf8");
+    else cpSync(resolve(src, name), resolve(assets, name));
+  }
+  writeFileSync(resolve(out, "index.html"), bust(html).replace("<head>", '<head>\n<base href="assets/">'), "utf8");
 } else {
   // 平铺：index.html 与资源同级，引用已是相对路径，不需要 base
   for (const name of RESOURCES) {
     if (target === "xhs" && AUDIO.includes(name)) continue;
-    cpSync(resolve(src, name), resolve(out, name));
+    if (TEXT.includes(name)) writeFileSync(resolve(out, name), bust(readFileSync(resolve(src, name), "utf8")), "utf8");
+    else cpSync(resolve(src, name), resolve(out, name));
   }
-  writeFileSync(resolve(out, "index.html"), html, "utf8");
+  writeFileSync(resolve(out, "index.html"), bust(html), "utf8");
 }
 
 // 小红书要上传 zip：压缩「与 index.html 同级的内容」本身，解压后 index.html 直接在根

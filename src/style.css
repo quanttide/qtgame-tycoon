@@ -84,9 +84,6 @@ body{
 .home-scene{margin:16px 0 6px}
 .home-btns{display:grid;grid-template-columns:repeat(2,1fr);grid-gap:9px;margin-top:14px}
 .home-btns .btn{padding:12px 4px;font-size:13px;line-height:1.35}
-.record{background:rgba(20,10,30,.42);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;
-  padding:11px 14px;color:#ffeed8;font-size:12.5px;margin-top:14px;text-align:center}
-.record b{color:var(--gold);font-size:15px}
 
 /* ---------- 夜市场景 ---------- */
 .scene{
@@ -258,7 +255,6 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bor
 .home-audio{display:flex;justify-content:flex-end;margin:0 0 2px}
 .topbar .btn-ghost{padding:6px 10px;font-size:12px;white-space:nowrap}
 .foot-note{text-align:center;color:rgba(255,235,210,.7);font-size:11px;margin-top:16px;line-height:1.6}
-.ver-tag{display:inline-block;margin-top:6px;font-size:10px;letter-spacing:.6px;opacity:.65}
 /* 彩色汉字徽章：替代 emoji，任何设备都不会出现方框 */
 .ic{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
   border-radius:50%;background:linear-gradient(135deg,#ffd45e,#ff8b3d);color:#5a2a10;
@@ -268,18 +264,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bor
 .hud .ic{width:16px;height:16px;font-size:10px;vertical-align:-2px}
 .title-card .ic{width:54px;height:54px;border-radius:17px;font-size:27px;box-shadow:0 5px 0 rgba(160,80,20,.35)}
 .coll .ci .ic{width:40px;height:40px;border-radius:13px;font-size:20px}
-.record .ic,.foot-note .ic{width:16px;height:16px;font-size:10px;vertical-align:-2px}
+.foot-note .ic{width:16px;height:16px;font-size:10px;vertical-align:-2px}
 .coin{color:#ffd45e;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 /* 战书链接框：可长按/全选复制，保证任何设备都能把链接发出去 */
 .duel-link{width:100%;box-sizing:border-box;display:block;margin:10px 0 8px;padding:11px 12px;
   font-size:11px;line-height:1.5;word-break:break-all;color:#6b3a1c;background:#fff8ee;
   border:2px dashed #e0a458;border-radius:10px;font-family:inherit}
-/* 周目：三段全通后目标更高、奖励叠加，首页给一条醒目的说明 */
-.st-cycle{font-size:11px;color:#ffe6b8;margin-top:6px;line-height:1.45;
-  background:rgba(255,201,60,.14);border:1px dashed rgba(255,201,60,.5);
-  border-radius:8px;padding:4px 7px}
-.st-cycle b{color:var(--gold)}
-.st-mascots b{color:var(--gold)}
+/* 周目：三段全通后目标更高、奖励叠加 */
 .cycle-bonus{font-size:11.5px;color:#8a5a06;background:#fff3d4;border-radius:10px;
   padding:6px 9px;margin:2px 0 9px;line-height:1.5;text-align:center;font-weight:700}
 .cycle-bonus b{color:#c8471f}
@@ -290,17 +281,6 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bor
 .mg-title b{color:#c8471f}
 .mg-title span{font-size:11px;color:#a37a4c;font-weight:900}
 
-/* ---------- 闯关进度 ---------- */
-.stage-badge{display:flex;align-items:center;background:rgba(20,10,30,.55);
-  border:2px solid rgba(255,201,60,.55);border-radius:16px;padding:10px 12px;margin:12px 0;
-  color:#ffeed8;box-shadow:0 6px 18px rgba(0,0,0,.24)}
-.stage-badge .st-icon{flex:0 0 42px;width:42px;height:42px;border-radius:13px;
-  background:linear-gradient(135deg,#ffd45e,#ff8b3d);color:#5a2a10;font-size:23px;font-weight:900;
-  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 rgba(160,80,20,.4)}
-.stage-badge .st-top{font-size:13.5px;font-weight:800;line-height:1.4}
-.stage-badge .st-top b{color:var(--gold)}
-.stage-badge .st-desc{font-size:11.5px;color:#ffd9ae;margin-top:3px;line-height:1.4}
-.stage-badge .st-progress{font-size:11px;color:rgba(255,235,210,.75);margin-top:4px}
 .stage-line{background:rgba(20,10,30,.45);border:1.5px solid rgba(255,201,60,.35);border-radius:12px;
   padding:7px 11px;color:#ffeed8;font-size:12px;font-weight:700;text-align:center;margin-bottom:10px}
 .stage-line b{color:var(--gold)}
@@ -393,10 +373,6 @@ body.in-day #toast{bottom:116px}   /* 别压住固定开张栏 */
 .prize-foot{font-size:11px;color:#8a6f5c;border-top:1px dashed #e0c191;margin-top:10px;
   padding-top:7px;text-align:center}
 .prize-foot b{color:#b8451f}
-.st-mascots{font-size:11px;color:#f6dcae;margin-top:5px;display:flex;align-items:center;flex-wrap:wrap}
-.mdot{display:inline-flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;
-  font-style:normal;font-size:10px;font-weight:900;background:rgba(255,255,255,.16);color:rgba(255,255,255,.55)}
-.mdot.got{background:#ffc93c;color:#7a3a10;box-shadow:0 0 0 2px rgba(255,201,60,.3)}
 .mascot-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:9px;margin-top:10px}
 .mascot-cell{background:rgba(255,255,255,.93);border:2px solid #e8c98f;border-radius:14px;
   padding:9px 5px;text-align:center}
@@ -480,15 +456,6 @@ body.in-day #toast{bottom:116px}   /* 别压住固定开张栏 */
   margin:12px 0 2px;letter-spacing:.05em}
 .hl-row{text-align:center;font-size:11px;color:var(--sub);line-height:1.7;margin:2px 0 8px}
 .th-cell b{font-size:16px}
-
-/* ---------- 首页留存进度 ---------- */
-.keep-line{text-align:center;color:#ffeed8;font-size:11.5px;font-weight:700;
-  margin-top:10px;line-height:1.6}
-.keep-line b{color:var(--gold);font-size:14px}
-.keep-bar{height:8px;border-radius:8px;background:rgba(20,10,30,.5);overflow:hidden;
-  margin:7px auto 0;max-width:280px;border:1px solid rgba(255,255,255,.18)}
-.keep-bar i{display:block;height:100%;border-radius:8px;
-  background:linear-gradient(90deg,#ffd45e,#ff8b3d)}
 
  */
 
@@ -575,13 +542,9 @@ body{
 .bulbs i{background:#ffd08a;box-shadow:0 0 10px 3px rgba(255,186,90,.6)}
 
 /* 深色底上的浅色文字，补一层暗描边保证可读 */
-.subtitle,.pill,.foot-note,.keep-line,.record,.st-progress,.st-cycle,
-.st-mascots,.home-audio,.stage-line,.keep-line{
+.subtitle,.pill,.foot-note,.home-audio,.stage-line{
   text-shadow:0 1px 2px rgba(0,0,0,.38);
 }
-.record{border-color:rgba(216,170,85,.32);background:rgba(10,22,30,.5)}
-.keep-bar{background:rgba(8,18,26,.6);border-color:rgba(216,170,85,.3)}
-.keep-bar i{background:linear-gradient(90deg,#e6c078,#c07a3e)}
 
 /* Q 版吉祥物：圆润卡片 + 落地投影 + 轻微浮动 */
 .prize-card{border-color:rgba(190,152,92,.8);
@@ -675,11 +638,9 @@ body{
 .topbar > * + *{margin-left:6px}
 .topbar-audio > * + *{margin-left:6px}
 .mg-title > * + *{margin-left:6px}
-.stage-badge > * + *{margin-left:11px}
 .plan-title > * + *{margin-left:6px}
 .clue-btn > * + *{margin-top:2px}
 .prize-main > * + *{margin-left:12px}
-.st-mascots > * + *{margin-left:5px}
 
 .supports-flex-gap .row{gap:8px}
 .supports-flex-gap .between{gap:8px}
@@ -694,11 +655,9 @@ body{
 .supports-flex-gap .topbar{gap:6px}
 .supports-flex-gap .topbar-audio{gap:6px}
 .supports-flex-gap .mg-title{gap:6px}
-.supports-flex-gap .stage-badge{gap:11px}
 .supports-flex-gap .plan-title{gap:6px}
 .supports-flex-gap .clue-btn{gap:2px}
 .supports-flex-gap .prize-main{gap:12px}
-.supports-flex-gap .st-mascots{gap:5px}
 
 .supports-flex-gap .row > * + *{margin-left:0}
 .supports-flex-gap .between > * + *{margin-left:0}
@@ -713,8 +672,6 @@ body{
 .supports-flex-gap .topbar > * + *{margin-left:0}
 .supports-flex-gap .topbar-audio > * + *{margin-left:0}
 .supports-flex-gap .mg-title > * + *{margin-left:0}
-.supports-flex-gap .stage-badge > * + *{margin-left:0}
 .supports-flex-gap .plan-title > * + *{margin-left:0}
 .supports-flex-gap .clue-btn > * + *{margin-top:0}
 .supports-flex-gap .prize-main > * + *{margin-left:0}
-.supports-flex-gap .st-mascots > * + *{margin-left:0}

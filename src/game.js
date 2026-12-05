@@ -937,37 +937,13 @@
 
   // ==================== 首页 ====================
   function renderHome() {
-    var stage = clamp(SAVE.stage || 0, 0, STAGES.length - 1);
-    var cyc = SAVE.cycle || 1, cfg = STAGES[stage];
-    var cm = cycleMul(cyc);
-    var stageLine = '第 <b>' + cyc + '</b> 周目 · 闯到 <b>第 ' + (stage + 1) + '/' + STAGES.length +
-      ' 段 · ' + cfg.name + '</b> · 本周目标 ¥' + goalFor(stage, cyc);
-    var cycleLine = cyc > 1
-      ? '<div class="st-cycle">熟客加成 <b>×' + cm.toFixed(2) + '</b>　·　三段目标 ¥' + goalFor(0, cyc) +
-        ' / ¥' + goalFor(1, cyc) + ' / ¥' + goalFor(2, cyc) + '　·　三段全通才能再进下一周目，吉祥物永久留摊</div>'
-      : '<div class="st-cycle">必须三段全通才能进下一周目：目标更高、奖励更多，收下的吉祥物永久留在摊上</div>';
-    var best = SAVE.best > 0 ? '最高净利 <b>¥' + SAVE.best + '</b>' + (SAVE.bestTitle ? ' · 【' + SAVE.bestTitle + '】' : '') : '还没开过张，今晚试试？';
-    var today = (SAVE.todayKey === todayKey() && SAVE.todayBest > 0)
-      ? '　|　今日挑战最佳 <b>¥' + SAVE.todayBest + '</b>' : '';
-    var extra = SAVE.bestNight > 0 ? '　|　最赚一晚 <b>¥' + SAVE.bestNight + '</b>' : '';
-    var b0 = SAVE.stageBest || [0, 0, 0];
-    var progress = STAGES.map(function (x, i) {
-      return (b0[i] > 0 ? '¥' + b0[i] : '—');
-    }).join(' / ');
+    var cyc = SAVE.cycle || 1;
     return '<div class="home-audio">' + audioBtns() + '</div>' +
       '<div class="home-head">' +
       '<div class="sign">夜市</div>' +
       '<div class="subtitle">串 串 摊 · 速 玩 版</div>' +
-      '<div class="pill">3 分钟一局 · 点开张就能玩</div>' +
       '</div>' +
       sceneHtml(null, false) +
-      '<div class="stage-badge"><span class="st-icon">' + cfg.icon + '</span>' +
-      '<div><div class="st-top">' + stageLine + '</div>' +
-      '<div class="st-desc">' + cfg.desc + '</div>' +
-      '<div class="st-progress">本周目各段最佳：' + progress + '</div>' +
-      cycleLine +
-      '<div class="st-mascots">镇摊吉祥物 已收下 <b>' + (SAVE.mascots || []).length + '</b> 位　·　第 ' + cyc + ' 周目 ' +
-      mascotDots() + '</div></div></div>' +
       '<button class="btn-big" data-act="start" data-mode="solo">' +
       (cyc > 1 ? '开 张 · 第 ' + cyc + ' 周 目' : '开 张 ！') + '</button>' +
       '<div class="home-btns">' +
@@ -975,13 +951,7 @@
       '<button class="btn" data-act="start" data-mode="invite">📤<br>邀好友</button>' +
       '<button class="btn" data-act="start" data-mode="rival">👴<br>街上摊主</button>' +
       '<button class="btn" data-act="collection">🏮<br>我的摊位</button>' +
-      '</div>' +
-      '<div class="record">' + best + today + extra + '</div>' +
-      '<div class="keep-line">连续开张 <b>' + (SAVE.streak || 0) + '</b> 天　·　夜市币 <b>' +
-      (SAVE.coins || 0) + '</b>　·　已摆 <b>' + (SAVE.totalNights || 0) + '</b> 晚　·　收集 <b>' +
-      SAVE.unlocked.length + '/' + COLLECTION.length + '</b></div>' +
-      '<div class="keep-bar"><i style="width:' + Math.round(SAVE.unlocked.length / COLLECTION.length * 100) + '%"></i></div>' +
-      '<div class="foot-note">拖滑块备几签 → 点开张，就这么简单。<br>想赚更多：打听线索、改价牌、连续押准拿满堂彩。<br><span class="ver-tag">v2.8 · 消息版</span></div>';
+      '</div>';
   }
 
   // ==================== 押注页 ====================
@@ -1125,14 +1095,6 @@
   // ==================== 结果页 ====================
   // ==================== 通关礼 · 镇摊吉祥物 ====================
   function mascotGot(i) { return (SAVE.mascots || []).indexOf(i) >= 0; }
-  function mascotDots() {
-    var cyc = SAVE.cycle || 1, out = '';
-    for (var s = 0; s < 3; s++) {
-      var id = mascotId(cyc, s), m = mascotFor(id);
-      out += '<i class="mdot' + (mascotGot(id) ? ' got' : '') + '">' + m.dot + '</i>';
-    }
-    return out;
-  }
   function renderPrize(st) {
     if (G.mode !== 'solo' || !st.passed) return '';
     var mid = mascotId(G.cycle, st.stage), m = mascotFor(mid), isNew = G.newMascot === mid;

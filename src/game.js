@@ -17,15 +17,16 @@
   var FLAGS = window.QT_FLAGS || { ads: false, adUnitId: '' };
 
   // ==================== 消息钱袋 / 次数限制 ====================
-  // 开局专款 ¥50，只用于买线索，不进经营净利（不污染已调平的周目目标）。
+  // 开局专款 ¥300（够买五条，与改造前 ¥50/¥10 同量），只用于买线索，不进经营净利（不污染已调平的周目目标）。
   // 一回合（7 天 / 一段）最多买 5 次，其中「数人头」最多 3 次；
-  // 想再买要转发给好友或看激励视频：各 +2 次机会、补 ¥20、数人头额度 +1。
-  var INTEL_START = 50;
+  // 一次线索的价签要够贵（¥60），广告才值得点：转发或看激励各 +1 次、补 ¥60、数人头额度 +1。
+  var INTEL_START = 300;
   var CLUE_BUY_MAX = 5;
   var CLUE_COUNT_MAX = 3;
-  var TOPUP_TIMES = 2;
-  var TOPUP_CASH = 20;
+  var TOPUP_TIMES = 1;
+  var TOPUP_CASH = 60;
   var TOPUP_COUNT = 1;
+  var TOPUP_RUNS = 1;    // 一次激励/转发 = 今晚多跑一趟（瓶颈在腿，不在额度）
 
   // 客人对价格的敏感度：抬价客流掉多少。挖「问老客口味」才能知道今晚是哪一档
   var ELASTIC = {
@@ -35,9 +36,9 @@
   };
   // 三条线索：各买一个决策维度的确定性。每晚只有 2 次跑腿，还要花钱
   var CLUES = [
-    { id: 'count', icon: '查', name: '数人头', cost: 10, desc: '按你写的价牌，给能直接照着备的准数' },
-    { id: 'taste', icon: '味', name: '问口味', cost: 10, desc: '知道今晚客人挑不挑价' },
-    { id: 'truth', icon: '验', name: '验消息', cost: 8,  desc: '街坊那句是真是假' }
+    { id: 'count', icon: '查', name: '数人头', cost: 60, desc: '按你写的价牌，给能直接照着备的准数' },
+    { id: 'taste', icon: '味', name: '问口味', cost: 60, desc: '知道今晚客人挑不挑价' },
+    { id: 'truth', icon: '验', name: '验消息', cost: 48,  desc: '街坊那句是真是假' }
   ];
   // 三段街：单局仍是 7 天 3 分钟，但有过关目标、解锁与难度递进
   var STAGES = [
@@ -656,7 +657,7 @@
       });
   }
   function pick(arr, rnd) { return arr[Math.floor(rnd() * arr.length) % arr.length]; }
-  // 线索固定价：开局 ¥50 刚好够买满 5 次，次数上限才是硬约束。
+  // 线索固定价：价签抬到 ¥60 一条，开局 ¥300 仍只够五条；广告换的正好一条，玩家算得清。
   // 段间难度改由跑腿趟数(runs) / 传言真假率 / 军师偏差体现，不再靠涨价。
   function clueCost(c) { return c.cost; }
   function round5(n) { return Math.round(n / 5) * 5; }
@@ -1002,10 +1003,7 @@
   //   ① 打听（可跳过，免费情报 + 花钱买确定性）② 写价牌 ③ 备几签 → 开张
   // 每步只显示这一步要用的信息和按钮，走完一步玩家自己点下一步；步骤条可回退。
   var STEP_NAMES = ['打听', '价牌', '备签'];
-  function stepNow() {
-    if (G.step === 0 && G.clueLeft <= 0) return 1;   // 今晚腿跑完了，打听那步没得点
-    return G.step;
-  }
+  function stepNow() { return G.step; }
   function stepBar() {
     var cur = stepNow(), out = '<div class="steps">';
     for (var i = 0; i < 3; i++) {
@@ -1032,13 +1030,13 @@
     }).join('');
     // 加次数入口常驻、带价值上屏：折成小字时压根看不见（0 点击的直接原因）。
     var topup = '<div class="topup-box">' +
-      '<div class="topup-tip">次数不够就加：再多问 <b>' + TOPUP_TIMES + '</b> 次、补 <b>¥' + TOPUP_CASH +
-      '</b> 消息金、数人头额度 <b>+' + TOPUP_COUNT + '</b>。</div>' +
+      '<div class="topup-tip">再问一条不够钱？看一段换 <b>¥' + TOPUP_CASH +
+      '</b> 消息金、<b>今晚多跑 ' + TOPUP_RUNS + ' 趟</b>、数人头额度 <b>+' + TOPUP_COUNT + '</b>。</div>' +
       '<div class="topup-btns">' +
-      '<button class="btn topup-btn alt" data-act="topupAd">看 激 励<br><span class="tb-val">+' + TOPUP_TIMES +
-      ' 次 · +¥' + TOPUP_CASH + '</span></button>' +
-      '<button class="btn topup-btn" data-act="topupShare">转 发<br><span class="tb-val">+' + TOPUP_TIMES +
-      ' 次 · +¥' + TOPUP_CASH + '</span></button>' +
+      '<button class="btn topup-btn alt" data-act="topupAd">看 激 励<br><span class="tb-val">再问一条 · +¥' +
+      TOPUP_CASH + '</span></button>' +
+      '<button class="btn topup-btn" data-act="topupShare">转 发<br><span class="tb-val">再问一条 · +¥' +
+      TOPUP_CASH + '</span></button>' +
       '</div><div class="topup-note">' + (platformAdReady()
         ? '看完整段视频才能加次数；广告没加载出来时稍后再试。'
         : '本版未接广告位，激励位为演示；开通广告位的版本此处播放真实广告。') + '</div></div>';
@@ -1345,6 +1343,7 @@
     if (id === 'count') G.clueCountBuys += 1;
     G.clueTotal += cost;
     G.intelCash -= cost;   // 只扣消息钱袋，不进经营现金 / 净利
+    if (G.clueLeft <= 0) G.step = 1;   // 腿跑完了自动进下一步；想加趟就点回「打听」
     refreshDay();
     sfx.pop();
     toast('花了 ¥' + cost + '，' + c.name + '回来了');
@@ -1357,6 +1356,7 @@
     G.buyMax += TOPUP_TIMES;
     G.countMax += TOPUP_COUNT;
     G.intelCash += TOPUP_CASH;
+    G.clueLeft += TOPUP_RUNS;   // 光给钱不给腿没用：当晚的瓶颈是跑腿趟数
     refreshDay();
     sfx.pop();
   }
@@ -1369,7 +1369,7 @@
     } catch (e) { link = location.href.split('?')[0]; }
     var txt = '【夜市 · 串串摊 速玩版】我在夜市摆摊，缺个搭子！\n' +
       '7 天速玩：打听线索、写价牌、押签，看谁赚得多～\n点开就能玩：' + link;
-    copyText(txt, '链接已备好 · 复制发给好友！机会 +' + TOPUP_TIMES + ' 次、消息金 +¥' + TOPUP_CASH);
+    copyText(txt, '链接已备好 · 复制发给好友！今晚多跑 ' + TOPUP_RUNS + ' 趟、消息金 +¥' + TOPUP_CASH);
     grantTopup();
   }
   // 激励视频只认 onClose 的 isEnded：看完才发奖，中途关掉不给。
@@ -1381,7 +1381,7 @@
   }
   function giveAdReward() {
     grantTopup();
-    toast('激励看完 · 机会 +' + TOPUP_TIMES + ' 次、消息金 +¥' + TOPUP_CASH);
+    toast('激励看完 · 今晚多跑 ' + TOPUP_RUNS + ' 趟、消息金 +¥' + TOPUP_CASH);
   }
   function playAd() {
     if (!platformAdReady()) { playAdDemo(); return; }
@@ -1415,7 +1415,7 @@
         clearInterval(tick);
         if (mask.parentNode) mask.parentNode.removeChild(mask);
         grantTopup();
-        toast('激励看完 · 机会 +' + TOPUP_TIMES + ' 次、消息金 +¥' + TOPUP_CASH);
+        toast('激励看完 · 今晚多跑 ' + TOPUP_RUNS + ' 趟、消息金 +¥' + TOPUP_CASH);
       }
     }, 1000);
   }

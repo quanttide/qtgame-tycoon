@@ -140,8 +140,22 @@ async function video(url) {
   rmSync(raw, { recursive: true, force: true })
   if (ff.status !== 0) throw new Error('ffmpeg 转码失败')
 
-  const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration,size', '-of', 'default=nw=1', mp4], { encoding: 'utf8' })
-  console.log(probe.stdout.trim())
+  const info = mp4Info(mp4)
+  console.log(`gameplay-demo.mp4  ${info.width}×${info.height}  ${info.codec}  ${info.duration.toFixed(1)}s`)
+}
+
+// MP4 的尺寸、时长、编码直接从容器盒子里读：CI 镜像不保证装 ffprobe，
+// 为了核对一段视频去 apt 装一整套 ffmpeg 不划算。
+function mp4Info(file) {
+  const b = readFileSync(file)
+  const i = b.indexOf('mvhd')
+  const t = b.indexOf('tkhd')
+  if (i < 0 || t < 0) throw new Error(`${file} 不是 MP4（找不到 mvhd/tkhd）`)
+  const timescale = b.readUInt32BE(b[i + 4] === 1 ? i + 24 : i + 16)
+  const duration = b[i + 4] === 1 ? Number(b.readBigUInt64BE(i + 28)) : b.readUInt32BE(i + 20)
+  const wOff = t + 4 + (b[t + 4] === 1 ? 88 : 76)
+  const codec = b.includes(Buffer.from('avc1')) ? 'h264' : b.includes(Buffer.from('hvc1')) ? 'hevc' : 'unknown'
+  return { width: b.readUInt32BE(wOff) / 65536, height: b.readUInt32BE(wOff + 4) / 65536, duration: duration / timescale, codec }
 }
 
 // PNG 宽高直接读 IHDR，免得为了核对尺寸拉一个图像库
@@ -174,13 +188,10 @@ function check() {
   }
   const mp4 = join(OUT, 'gameplay-demo.mp4')
   if (!existsSync(mp4)) { console.error('缺 gameplay-demo.mp4'); bad++ } else {
-    const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries',
-      'stream=width,height,codec_name:format=duration,size', '-of', 'default=nw=1', mp4], { encoding: 'utf8' })
-    const get = (k) => (probe.stdout.match(new RegExp(`^${k}=(.*)$`, 'm')) || [])[1]
-    const w = Number(get('width')), h = Number(get('height')), dur = Number(get('duration'))
-    const mb = Number(get('size')) / 1024 / 1024
-    const ok = w === 720 && h === 1280 && get('codec_name') === 'h264' && dur >= 15 && dur <= 1800 && mb <= 500
-    console.log(`${ok ? '✓' : '✗'} gameplay-demo.mp4  ${w}×${h}  ${get('codec_name')}  ${dur.toFixed(1)}s  ${mb.toFixed(1)} MB`)
+    const { width: w, height: h, duration: dur, codec } = mp4Info(mp4)
+    const mb = statSync(mp4).size / 1024 / 1024
+    const ok = w === 720 && h === 1280 && codec === 'h264' && dur >= 15 && dur <= 1800 && mb <= 500
+    console.log(`${ok ? '✓' : '✗'} gameplay-demo.mp4  ${w}×${h}  ${codec}  ${dur.toFixed(1)}s  ${mb.toFixed(1)} MB`)
     if (!ok) bad++
   }
   if (bad) { console.error(`${bad} 项不合规`); process.exit(1) }

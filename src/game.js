@@ -26,7 +26,8 @@
   var TOPUP_TIMES = 1;
   var TOPUP_CASH = 60;
   var TOPUP_COUNT = 1;
-  var TOPUP_RUNS = 1;    // 一次激励/转发 = 今晚多跑一趟（瓶颈在腿，不在额度）
+  var TOPUP_RUNS = 2;  // 一次激励 = 今晚多跑两趟，一晚的三条线索一次看完就够
+  var SHARE_CASH = 60; // 转发只补钱袋：不想等视频的玩家有路，但腿只从激励来
 
   // 客人对价格的敏感度：抬价客流掉多少。挖「问老客口味」才能知道今晚是哪一档
   var ELASTIC = {
@@ -1029,15 +1030,23 @@
       return '<div class="clue-result">' + clueText(d, id) + '</div>';
     }).join('');
     // 加次数入口常驻、带价值上屏：折成小字时压根看不见（0 点击的直接原因）。
+    // 按钮副标当场算账：缺腿说腿、缺钱说钱，别写一句通用价值让玩家自己换算。
+    var lackRuns = Math.max(0, CLUES.length - G.clueLog.length - G.clueLeft);
+    var lackCash = Math.max(0, clueCost(CLUES.filter(function (x) { return G.clueLog.indexOf(x.id) < 0; })[0] || CLUES[0]) - G.intelCash);
+    var adVal = lackRuns > 0
+      ? '还差 ' + lackRuns + ' 趟问完 · 补 ' + TOPUP_RUNS + ' 趟'
+      : (lackCash > 0 ? '差 ¥' + lackCash + ' · 补 ¥' + TOPUP_CASH : '多问一条 · +¥' + TOPUP_CASH);
+    primeAd();
     var topup = '<div class="topup-box">' +
-      '<div class="topup-tip">再问一条不够钱？看一段换 <b>¥' + TOPUP_CASH +
-      '</b> 消息金、<b>今晚多跑 ' + TOPUP_RUNS + ' 趟</b>、数人头额度 <b>+' + TOPUP_COUNT + '</b>。</div>' +
+      '<div class="topup-tip"><b>今晚还能跑 ' + G.clueLeft + ' 趟</b>，本回合还能问 ' +
+      Math.max(0, G.buyMax - G.clueBuys) + ' 条。</div>' +
       '<div class="topup-btns">' +
-      '<button class="btn topup-btn alt" data-act="topupAd">看 激 励<br><span class="tb-val">再问一条 · +¥' +
-      TOPUP_CASH + '</span></button>' +
-      '<button class="btn topup-btn" data-act="topupShare">转 发<br><span class="tb-val">再问一条 · +¥' +
-      TOPUP_CASH + '</span></button>' +
-      '</div><div class="topup-note">' + (platformAdReady()
+      '<button class="btn topup-btn alt" data-act="topupAd">看 激 励<br><span class="tb-val">' +
+      adVal + '</span></button>' +
+      '</div>' +
+      '<button class="topup-share" data-act="topupShare">没有广告可看？转发给好友也能补 ¥' +
+      SHARE_CASH + '</button>' +
+      '<div class="topup-note">' + (platformAdReady()
         ? '看完整段视频才能加次数；广告没加载出来时稍后再试。'
         : '本版未接广告位，激励位为演示；开通广告位的版本此处播放真实广告。') + '</div></div>';
     return '<div class="card plan-card">' +
@@ -1351,12 +1360,16 @@
 
   // 转发 / 激励：放宽次数与钱袋。转发走「复制邀请链接」；
   // 激励走平台激励视频（TapTap 包打开 ads 开关时为真实广告），没有广告能力时用 3 秒演示位，不拦玩法。
-  function grantTopup() {
+  // kind === 'ad' 才给腿与额度：转发是免费且不用等视频的，若同样给腿，玩家一定先点转发，
+  // 激励位的点击就被自家按钮吃掉了。
+  function grantTopup(kind) {
     G.topups += 1;
-    G.buyMax += TOPUP_TIMES;
-    G.countMax += TOPUP_COUNT;
     G.intelCash += TOPUP_CASH;
-    G.clueLeft += TOPUP_RUNS;   // 光给钱不给腿没用：当晚的瓶颈是跑腿趟数
+    if (kind === 'ad') {
+      G.buyMax += TOPUP_TIMES;
+      G.countMax += TOPUP_COUNT;
+      G.clueLeft += TOPUP_RUNS;   // 光给钱不给腿没用：当晚的瓶颈是跑腿趟数
+    }
     refreshDay();
     sfx.pop();
   }
@@ -1369,8 +1382,8 @@
     } catch (e) { link = location.href.split('?')[0]; }
     var txt = '【夜市 · 串串摊 速玩版】我在夜市摆摊，缺个搭子！\n' +
       '7 天速玩：打听线索、写价牌、押签，看谁赚得多～\n点开就能玩：' + link;
-    copyText(txt, '链接已备好 · 复制发给好友！今晚多跑 ' + TOPUP_RUNS + ' 趟、消息金 +¥' + TOPUP_CASH);
-    grantTopup();
+    copyText(txt, '链接已备好 · 复制发给好友！消息金 +¥' + SHARE_CASH);
+    grantTopup('share');
   }
   // 激励视频只认 onClose 的 isEnded：看完才发奖，中途关掉不给。
   // 单例：重复调 createRewardedVideoAd 返回同一实例，所以只建一次、回调只绑一次。
@@ -1380,19 +1393,27 @@
       typeof tap !== 'undefined' && tap && typeof tap.createRewardedVideoAd === 'function';
   }
   function giveAdReward() {
-    grantTopup();
-    toast('激励看完 · 今晚多跑 ' + TOPUP_RUNS + ' 趟、消息金 +¥' + TOPUP_CASH);
+    grantTopup('ad');
+    toast('激励看完 · 本回合次数 +' + TOPUP_TIMES + '、今晚多跑 ' + TOPUP_RUNS + ' 趟、消息金 +¥' + TOPUP_CASH);
+  }
+  function ensureAd() {
+    if (rewardedAd) return rewardedAd;
+    rewardedAd = tap.createRewardedVideoAd({ adUnitId: FLAGS.adUnitId });
+    rewardedAd.onClose(function (res) {
+      if (res && res.isEnded) giveAdReward();
+      else toast('看完视频才能加次数');
+    });
+    rewardedAd.onError(function () { toast('广告没加载出来，稍后再试'); });
+    return rewardedAd;
+  }
+  // 点了才 load 会把「暂无广告」暴露在外，第一次失败玩家就不再点；进打听步先备好
+  function primeAd() {
+    if (!platformAdReady() || rewardedAd) return;
+    try { ensureAd().load(); } catch (e) {}
   }
   function playAd() {
     if (!platformAdReady()) { playAdDemo(); return; }
-    if (!rewardedAd) {
-      rewardedAd = tap.createRewardedVideoAd({ adUnitId: FLAGS.adUnitId });
-      rewardedAd.onClose(function (res) {
-        if (res && res.isEnded) giveAdReward();
-        else toast('看完视频才能加次数');
-      });
-      rewardedAd.onError(function () { toast('广告没加载出来，稍后再试'); });
-    }
+    ensureAd();
     rewardedAd.show().catch(function () {
       rewardedAd.load().then(function () { return rewardedAd.show(); })
         .catch(function () { toast('暂无广告，稍后再试'); });
@@ -1414,8 +1435,8 @@
       if (left <= 0) {
         clearInterval(tick);
         if (mask.parentNode) mask.parentNode.removeChild(mask);
-        grantTopup();
-        toast('激励看完 · 今晚多跑 ' + TOPUP_RUNS + ' 趟、消息金 +¥' + TOPUP_CASH);
+        grantTopup('ad');
+        toast('激励看完 · 本回合次数 +' + TOPUP_TIMES + '、今晚多跑 ' + TOPUP_RUNS + ' 趟、消息金 +¥' + TOPUP_CASH);
       }
     }, 1000);
   }

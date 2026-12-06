@@ -134,11 +134,15 @@ jobs:
           grep -q "$TAPTAP_REWARDED_AD_UNIT_ID" dist-taptap/index.html \
             || { echo "QT_FLAGS 未注入广告位 id"; exit 1; }
 
-      # 包体交给 TapTap 后台上传（MCP 的 prepare_h5_upload → upload_h5_game），CI 只留产物
+      # 包体交给 TapTap 后台上传（MCP 的 prepare_h5_upload → upload_h5_game），CI 只留产物。
+      # zip 结构是平台硬要求：根下只有一个游戏文件夹，index.html 在该文件夹第一层。
       - name: Zip
         run: |
-          cd dist-taptap
-          zip -r ../qtgame-tycoon-taptap-${{ github.ref_name }}.zip .
+          mkdir -p pack/qtgame-tycoon
+          cp -r dist-taptap/. pack/qtgame-tycoon/
+          cd pack
+          zip -qr ../qtgame-tycoon-taptap-${{ github.ref_name }}.zip qtgame-tycoon
+          unzip -l ../qtgame-tycoon-taptap-${{ github.ref_name }}.zip | head -8
 
       - uses: actions/upload-artifact@v4
         with:

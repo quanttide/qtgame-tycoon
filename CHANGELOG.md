@@ -6,6 +6,7 @@
 
 - CI 触发从 `push main` 改为打 tag `v*`：能发出去的内容必须对应一个 tag，分支上的每次提交不再自动上线
 - 官网与 TapTap 同一条流水线两个 job：官网构建后传 OSS 桶并刷 CDN；TapTap 构建 `dist-taptap` 后打 zip 存 artifact（90 天），上传平台仍走人工
+- TapTap 包的 zip 结构按平台硬要求：根下只有一个游戏文件夹 `qtgame-tycoon/`，`index.html` 在文件夹第一层（原先平铺在根，会被平台判结构不合规）
 - TapTap job 加两道闸：缺 `secrets.TAPTAP_REWARDED_AD_UNIT_ID` 直接失败（否则会静默退回演示位、线上少一份收入），构建后核对 `QT_FLAGS` 里 `ads:true` 与广告位 id 都在
 - 删掉 GitHub Pages 那条 workflow（`deploy.yml` 旧内容）与 `deploy-site.yml`，官网只有一条发布链路；同时去掉 `workflow_dispatch`，不允许手动触发
 

@@ -31,7 +31,7 @@ scripts/
   build.mjs      # 多平台构建（web / xhs / taptap）
 .agents/         # 小红书小工具打包与创服平台上传的 skill
 docs/            # 开发文档（玩法、页面设计）
-.github/         # CI/CD
+.github/         # CI/CD：打 tag 时出官网（OSS + CDN）与 TapTap 包体
 ```
 
 ## 多平台发布
@@ -40,9 +40,9 @@ docs/            # 开发文档（玩法、页面设计）
 
 | 目标 | 命令 | 产物 | 怎么发 |
 |------|------|------|--------|
-| 自己官网 | `npm run build` | `dist/`（资源入 `assets/` + 相对 `<base>`，含两版 BGM） | push main → CI 自动部署 tycoon.game.quanttide.com |
+| 自己官网 | `npm run build` | `dist/`（资源入 `assets/` + 相对 `<base>`，含两版 BGM） | 打 tag `v*` → CI 自动部署 tycoon.game.quanttide.com |
 | 小红书小工具 | `npm run build:xhs` | `dist-xhs/` + `dist-xhs.zip`（平铺、`index.html` 在根、不含音频） | 按 `.agents/minitool-zip-builder` 上传创服平台 |
-| TapTap H5 小游戏 | `npm run build:taptap` | `dist-taptap/`（平铺、`index.html` 在根、含两版 BGM） | TapTap MCP `prepare_h5_upload` → `upload_h5_game`（横竖屏选竖屏） |
+| TapTap H5 小游戏 | `npm run build:taptap` | `dist-taptap/`（平铺、`index.html` 在根、含两版 BGM） | 打 tag `v*` → CI 出 zip 存 artifact，再用 TapTap MCP `prepare_h5_upload` → `upload_h5_game` 上传（横竖屏选竖屏） |
 
 运行时平台判定与构建无关，都在 `src/game.js`：检测 `window.xhs` 走容器分支（容器 Storage 存档、长按复制、跳过 BGM），否则走浏览器分支——官网与 TapTap 同为浏览器环境，共用一条分支。平台差异资料见领域仓 `data/library/taptap/`。
 

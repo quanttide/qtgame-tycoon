@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "node -e \"console.log('无 TypeScript 源码，跳过类型检查')\"",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check:zero-ad": "node scripts/zero-ad.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

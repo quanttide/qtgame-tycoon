@@ -30,6 +30,7 @@ src/
 scripts/
   build.mjs      # 多平台构建（web / xhs / taptap）
   intro.mjs      # 上架素材：实机截图 ×4 + 录屏，产物写进 docs/intro/
+  zero-ad.mjs    # 零广告通关核对：不点激励不转发跑完段一，验「不逼人看」
 .agents/         # 小红书小工具打包与创服平台上传的 skill
 docs/            # 开发文档（玩法、页面设计）；docs/intro/ 是提审要传的素材
 .github/         # CI/CD：打 tag 时出官网（OSS + CDN）与 TapTap 包体

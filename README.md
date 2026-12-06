@@ -29,8 +29,9 @@ src/
   bgm.mp3 / bgm_alt.mp3  # 两版 BGM（官网与 TapTap 打包；小红书包不含音频）
 scripts/
   build.mjs      # 多平台构建（web / xhs / taptap）
+  intro.mjs      # 上架素材：实机截图 ×4 + 录屏，产物写进 docs/intro/
 .agents/         # 小红书小工具打包与创服平台上传的 skill
-docs/            # 开发文档（玩法、页面设计）
+docs/            # 开发文档（玩法、页面设计）；docs/intro/ 是提审要传的素材
 .github/         # CI/CD：打 tag 时出官网（OSS + CDN）与 TapTap 包体
 ```
 

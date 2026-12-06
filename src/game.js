@@ -1046,7 +1046,9 @@
       '</div>' +
       '<button class="topup-share" data-act="topupShare">没有广告可看？转发给好友也能补 ¥' +
       SHARE_CASH + '</button>' +
-      '<div class="topup-note">' + (platformAdReady()
+      // 这句描述的是这个包有没有广告位（构建期事实），不是此刻容器给不给播放能力：
+      // 用运行期判断会让带广告位的包在浏览器里预览时写成「本版未接广告位」，截图传上去等于自曝
+      '<div class="topup-note">' + (FLAGS.ads && FLAGS.adUnitId
         ? '看完整段视频才能加次数；广告没加载出来时稍后再试。'
         : '本版未接广告位，激励位为演示；开通广告位的版本此处播放真实广告。') + '</div></div>';
     return '<div class="card plan-card">' +
